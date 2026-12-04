@@ -1,0 +1,42 @@
+name: Publish Release
+
+on:
+  push:
+    branches:
+      - staging-release
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staged artifacts
+        uses: actions/checkout@v4
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(jq -r '.tag' release-meta.json)
+          TITLE=$(jq -r '.title' release-meta.json)
+          NOTES=$(jq -r '.notes' release-meta.json)
+          ASSETS=(
+            "blikpad-windows-x64.zip"
+            "blikpad-windows-x64.exe.gz"
+            "SHA256SUMS.txt"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" --target main --title "$TITLE" --notes "$NOTES"
+          fi
+
+      - name: Clean up staging-release branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/staging-release" || true
