@@ -197,7 +197,7 @@ Measured on Windows 11 Pro (Intel Xeon W-2255, NVIDIA Quadro P400, release build
 
 ## Project Status &amp; Roadmap
 
-Blikpad `v0.2.0` combines sub-second multi-format viewing (Markdown, 36 syntax formats, CSV/TSV, Parquet, and multi-sheet Excel) with streaming search, a full Settings Center, and lightweight editing for files up to `32 MiB`. Planned next milestones:
+Blikpad `v0.1.2` combines sub-second multi-format viewing (Markdown with inline PNG/SVG images &amp; PDF export, 36 syntax formats, CSV/TSV, Parquet, multi-sheet Excel with sort &amp; filter, Word `.docx`, native Windows PDF with text search, Images, and Archives `zip`/`tar`/`tar.gz`/`gz`/`7z`) with streaming search, a full Settings Center (with searchable fonts &amp; per-category file associations), and lightweight editing for files up to `32 MiB`. Planned next milestones:
 
 - **Piece-Table Editing for Multi-GB Files** — incremental edits over memory-mapped files without rewriting gigabyte buffers.
 - **Search &amp; Replace + Regular Expressions** — regex mode and batch replace on top of the streaming search engine.
