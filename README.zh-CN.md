@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/logo.svg" width="84" height="84" alt="Blikpad 图标" />
+  <img src="assets/logo.png" width="84" height="84" alt="Blikpad 图标" />
   <h1>Blikpad（瞥页）</h1>
   <p><strong>秒开的 Windows 本地 Markdown、代码、日志、CSV、Parquet 与 Excel 查看及轻量编辑器。</strong><br/>基于 Rust 与 GPUI 原生硬件加速构建。</p>
 
@@ -195,9 +195,9 @@ enabled = true        # 默认开启后台自动下载校验更新；设为 fals
 
 ## 当前阶段与后续计划
 
-Blikpad `v0.1.2` 已具备毫秒级全能本地阅读（Markdown 内联图片与导出 PDF、36 种语法高亮、CSV/TSV、Parquet、多工作表 Excel 筛选排序、Word `.docx`、Windows 原生 PDF 文本检索、图片阅读器以及 `zip`/`tar`/`tar.gz`/`gz`/`7z` 压缩包免解压预览）、全文流式搜索、多页设置中心（含可搜索字体选择与分类文件关联），以及 `32 MiB` 以内文本文件的原位编辑与无损保存能力。后续版本计划推进：
+Blikpad `v0.1.3` 已具备毫秒级全能本地阅读（Markdown 原生 Mermaid 图表、2D LaTeX 公式、可点击链接、内联图片与导出 PDF、36 种语法高亮、CSV/TSV、Parquet、多工作表 Excel 筛选排序、支持原位编辑与无损回写的 Word `.docx`、带书签大纲与页内坐标高亮的 Windows 原生 PDF、图片阅读器以及 `zip`/`tar`/`tar.gz`/`gz`/`7z` 压缩包免解压预览）、多文档标签页与左侧常驻功能栏、全文流式搜索、多页设置中心（含可搜索实时预览主题/字体弹窗与分类文件关联），以及 `32 MiB` 以内文本文件的原位编辑与可靠保存能力。后续版本计划推进：
 
 - **超大内存映射文件的增量编辑** —— 基于 Piece Table 在不重写数 GB 缓冲区的前提下编辑超大文件。
 - **正则表达式检索与批量替换** —— 在现有流式搜索引擎之上扩展正则模式与查找替换。
-- **多标签页与可选单实例唤醒** —— 同一窗口管理多份文件，复用已初始化图形设备实现 50 ms 内开窗。
+- **可选单实例秒级唤醒** —— 复用已初始化图形设备实现 50 ms 内新开窗口。
 - **WebDAV 跨设备同步** —— 原生对接极空间等私有云 NAS，同步笔记与 `settings.toml` 配置。

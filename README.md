@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/logo.svg" width="84" height="84" alt="Blikpad logo" />
+  <img src="assets/logo.png" width="84" height="84" alt="Blikpad logo" />
   <h1>Blikpad</h1>
   <p><strong>Instant-launch local viewer &amp; lightweight editor for Markdown, code, logs, CSV, Parquet, and Excel on Windows.</strong><br/>Built in Rust and GPU-rendered with GPUI.</p>
 
@@ -197,9 +197,9 @@ Measured on Windows 11 Pro (Intel Xeon W-2255, NVIDIA Quadro P400, release build
 
 ## Project Status &amp; Roadmap
 
-Blikpad `v0.1.2` combines sub-second multi-format viewing (Markdown with inline PNG/SVG images &amp; PDF export, 36 syntax formats, CSV/TSV, Parquet, multi-sheet Excel with sort &amp; filter, Word `.docx`, native Windows PDF with text search, Images, and Archives `zip`/`tar`/`tar.gz`/`gz`/`7z`) with streaming search, a full Settings Center (with searchable fonts &amp; per-category file associations), and lightweight editing for files up to `32 MiB`. Planned next milestones:
+Blikpad `v0.1.3` combines sub-second multi-format viewing (Markdown with native Mermaid diagrams, 2D LaTeX math, clickable links, inline PNG/SVG images &amp; PDF export, 36 syntax formats, CSV/TSV, Parquet, multi-sheet Excel with sort &amp; filter, editable Word `.docx` with style-preserving save, native Windows PDF with bookmarks &amp; highlighted text search, Images, and Archives `zip`/`tar`/`tar.gz`/`gz`/`7z`) with a multi-tab workspace, persistent left activity rail, unified folder/outline sidebar, streaming search, a full Settings Center (with searchable theme/font popovers &amp; per-category file associations), and lightweight editing for files up to `32 MiB`. Planned next milestones:
 
 - **Piece-Table Editing for Multi-GB Files** — incremental edits over memory-mapped files without rewriting gigabyte buffers.
 - **Search &amp; Replace + Regular Expressions** — regex mode and batch replace on top of the streaming search engine.
-- **Multi-Tab Workspace &amp; Optional Single-Instance Quick-Launch** — open multiple files in tabs and reuse a warm GPU device for sub-50 ms window opens.
+- **Optional Single-Instance Quick-Launch** — reuse a warm GPU device for sub-50 ms window opens.
 - **WebDAV Sync** — first-class sync for notes and `settings.toml` across self-hosted NAS devices.
