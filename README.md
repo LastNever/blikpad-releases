@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.png" width="84" height="84" alt="Blikpad logo" />
   <h1>Blikpad</h1>
-  <p><strong>Instant-launch local viewer &amp; lightweight editor for Markdown, code, logs, CSV, Parquet, and Excel on Windows.</strong><br/>Built in Rust and GPU-rendered with GPUI.</p>
+  <p><strong>Double-click any file, open in half a second.</strong><br/>A native Windows universal file viewer &amp; lightweight editor for <strong>Word, PowerPoint, PDF, Excel, CSV, Parquet, Markdown, code, logs, images (with built-in editor), and archives</strong> — built in Rust and GPU-rendered with GPUI.</p>
 
   <p>
     <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
@@ -12,7 +12,7 @@
       <img src="https://img.shields.io/github/v/release/LastNever/blikpad-releases?label=release&color=0ea5e9" alt="Latest Release" />
     </a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20(x64)-1e293b" alt="Platform: Windows 10/11 x64" />
-    <img src="https://img.shields.io/badge/first%20frame-~490%E2%80%93525%20ms-14b8a6" alt="First Frame: ~490-525 ms" />
+    <img src="https://img.shields.io/badge/first%20frame-~475%E2%80%93495%20ms-14b8a6" alt="First Frame: ~475-495 ms" />
     <img src="https://img.shields.io/badge/engine-Rust%20%2B%20GPUI-334155" alt="Built with Rust & GPUI" />
   </p>
 
@@ -33,7 +33,7 @@
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/preview-csv.png" width="100%" alt="Virtualized multi-sheet Excel and CSV/Parquet table view in Flexoki Light theme" />
-      <p align="center"><sub><strong>Virtualized CSV, Parquet &amp; Multi-Sheet Excel Grid</strong> — Sticky headers, RowGroup/column projection, lazy sheet tabs, and instant scrolling across tens of millions of rows.</sub></p>
+      <p align="center"><sub><strong>Virtualized CSV, Parquet &amp; Multi-Sheet Excel Grid</strong> — Native Excel styles, sticky headers, sort &amp; filter, column resize, and instant scrolling across tens of millions of rows.</sub></p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/preview-code.png" width="100%" alt="Rust source syntax highlighting with docked Find Bar and live match highlights in Tokyo Night theme" />
@@ -43,47 +43,63 @@
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/preview-settings.png" width="100%" alt="Multi-page searchable Settings Center integrated into Catppuccin Mocha theme" />
-      <p align="center"><sub><strong>Searchable Settings Center (<code>Ctrl+,</code>)</strong> — Live theme, font, typography, view, and auto-update configuration backed by clean, sync-ready <code>settings.toml</code>.</sub></p>
+      <p align="center"><sub><strong>Searchable Settings Center (<code>Ctrl+,</code>)</strong> — Live theme, font, UI scaling, file associations, and auto-update settings synced across open windows via <code>settings.toml</code>.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/preview-icons.png" width="100%" alt="Distinct multi-resolution Windows Explorer icons for Markdown, CSV, Excel, Parquet, Config, Code, and Text" />
-      <p align="center"><sub><strong>Per-Format Explorer Icons</strong> — 8 crisp multi-resolution (<code>256px</code>–<code>16px</code>) icon groups embedded directly in <code>blikpad.exe</code>.</sub></p>
+      <img src="docs/images/preview-icons.png" width="100%" alt="Distinct multi-resolution Windows Explorer icons embedded directly in blikpad.exe" />
+      <p align="center"><sub><strong>Per-Format Explorer Icons &amp; Win11 Context Menu</strong> — 13 multi-resolution (<code>256px</code>–<code>16px</code>) icon groups embedded directly in <code>blikpad.exe</code>, plus native Windows 11 top-level context menu support.</sub></p>
     </td>
   </tr>
 </table>
 
 ---
 
+## Supported Formats at a Glance
+
+| Category | Extensions | Highlights |
+| --- | --- | --- |
+| **Office &amp; PDF** | `.docx`, `.pptx`, `.ppt`, `.ppsx`, `.potx`, `.pdf` | Editable Word (merged tables, clickable form checkboxes, style-preserving save); native PowerPoint viewer + `F5` presentation mode; continuous Windows native PDF with bookmarks &amp; highlighted text search |
+| **Spreadsheets &amp; Data** | `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`, `.tsv`, `.parquet`, `.pq` | Multi-sheet Excel with native typography/merges/borders; zero-copy multi-GB CSV/TSV; lightweight Parquet with RowGroup search &amp; visible-column projection; sort, filter &amp; draggable column resize |
+| **Markdown &amp; Docs** | `.md`, `.markdown`, `.txt`, `.log` | Live preview + collapsible outline, native Mermaid diagrams (flowcharts, state, ER, sequence), 2D LaTeX math, clickable task checkboxes, inline PNG/SVG &amp; PDF export (`Ctrl+Shift+E`) |
+| **Code &amp; Config** | 36 formats (`.rs`, `.py`, `.ts`, `.js`, `.go`, `.c`/`.cpp`, `.java`, `.json`, `.jsonl`, `.toml`, `.yaml`, `.xml`, `.sql`, `.sh`, `.ps1`, `Dockerfile`, …) | Viewport syntax highlighting, `Ctrl+Wheel` zoom, `≤ 32 MiB` full IME in-place editing &amp; atomic save, zero-copy `mmap` for multi-GB logs &amp; 30 MB single-line JSON |
+| **Images (View + Edit)** | `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`, `.ico`, `.svg` | Instant viewing plus built-in non-destructive **Image Editor**: crop, rotate/flip, brush, highlighter, line, arrow, shapes, mosaic, IME text annotations, undo/redo, clipboard copy &amp; atomic save |
+| **Archives** | `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar`, `.tar.gz`, `.tgz`, `.gz` | Open without extracting: collapsible folder tree, instant in-memory preview of nested files (text, images, Office, PDF, PPTX), and safe single-file or full extraction |
+
+---
+
 ## Why Blikpad?
 
-Double-clicking a file should show its contents immediately — whether it is a 4 KB `README.md`, a 30 MB single-line minified JSON payload, a multi-sheet `.xlsx` workbook, an Apache `.parquet` dataset, or a 2 GB production CSV export.
+Double-clicking a file should show its contents immediately — whether it is a Word contract, a 20-slide PowerPoint deck, a PDF manual, a screenshot to annotate, a `.rar` archive, a multi-sheet `.xlsx` workbook, an Apache `.parquet` dataset, a 30 MB minified JSON payload, or a 2 GB production CSV export.
 
-Full IDEs load workspaces, language servers, and extension hosts before showing a single line. Plain system text editors launch quickly, but collapse Markdown into raw punctuation, choke on wide CSVs, cannot open Parquet or Excel workbooks at all, and freeze on multi-megabyte lines.
+Full Office suites and IDEs spend seconds loading splash screens, workspaces, language servers, and extension hosts before showing a single page. Built-in system viewers scatter you across half a dozen inconsistent apps and choke on wide CSVs, Parquet files, or multi-megabyte lines.
 
 **Blikpad** treats **cold-to-first-frame latency** and **strictly viewport-bounded work** as hard architectural invariants:
 
-- **No plugin host, no Electron, no webview.** Native Direct3D 11 + DirectWrite rendering via GPUI, with a custom theme-integrated `TitleBar` that blends seamlessly into every light and dark palette.
-- **Constant work per frame.** Every frame decodes, highlights, and shapes only the ~40–60 lines or visible table cells on screen.
+- **No Electron, no WebView, no plugin host.** Native Direct3D 11 + DirectWrite rendering via GPUI, with a custom theme-integrated `TitleBar` that blends seamlessly into every light and dark palette.
+- **Constant work per frame.** Every frame decodes, highlights, and shapes only the visible lines, table cells, PDF pages, or slides on screen.
 - **Hybrid file backing.** Text files up to `32 MiB` load into memory for full in-place editing without holding Windows file-sharing locks; larger files use zero-copy read-only `mmap` while a background thread indexes lines at **1.3–1.9 GB/s**.
 
 ---
 
 ## Key Capabilities
 
-- **Live Markdown Typography + Outline Sidebar (`Alt+V`, `Ctrl+Shift+O`)**
-  Renders headings, bold/italic/strikethrough, inline code, links, nested blockquotes, bullet/numbered/task lists, syntax-highlighted fenced code blocks, and pixel-aligned pipe tables. Includes a collapsible **Outline** sidebar (`#`–`######`) with active-section scroll tracking and one-click jumping. While editing in Preview mode, the active caret line automatically reveals raw Markdown markers so formatting edits feel effortless.
-- **Virtualized CSV, Parquet &amp; Excel Workbooks (`Alt+V`)**
-  - **CSV &amp; TSV (`.csv`, `.tsv`)**: Zero-copy RFC 4180 field splitting over multi-gigabyte memory-mapped files, inferring headers, widths, and numeric right-alignment from the first 64 rows in sub-millisecond time.
-  - **Apache Parquet (`.parquet`, `.pq`)**: Built directly on the lightweight `parquet` reader (without heavy `arrow-*` runtime dependencies). Binary-searches RowGroup offsets and projects **only horizontally visible columns** on demand (supporting Snappy, Zstd, LZ4, Brotli, and Gzip).
-  - **Excel &amp; Spreadsheets (`.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`)**: Lazy per-sheet loading with a bottom multi-sheet tab bar — switching worksheets loads and caches only the selected sheet.
-- **Streaming In-File Search (`Ctrl+F`)**
-  Docked Find Bar with `Enter` / `Shift+Enter` (`F3` / `Shift+F3`) navigation, Case-Sensitive (`Aa`) and Whole-Word toggles, live match counts, and viewport match highlights. Powered by cancellable background SIMD `memmem` scanning across UTF-8, GB18030, 2 GB `mmap` files, and tabular cells.
-- **Lightweight In-Place Editing &amp; Atomic Save (`Ctrl+N`, `Ctrl+S`, `Ctrl+Shift+S`)**
-  Create scratch buffers (`Ctrl+N`) or edit any in-memory text file (`≤ 32 MiB`) directly with full Windows IME composition, Cut/Copy/Paste, word deletion, Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), dirty indicator (`●`), and unsaved-changes protection. Saving writes to a temporary file and atomically renames it while preserving the file's original **encoding** (`UTF-8`, `UTF-16 LE/BE`, `GB18030`), **BOM**, and **line endings** (`LF` / `CRLF`).
-- **Searchable Settings Center (`Ctrl+,`) &amp; 36 Bundled Themes**
-  Configure **Appearance &amp; Themes** (36 built-in palettes including *Catppuccin*, *Tokyo Night*, *Everforest*, *Flexoki*, *Gruvbox*, *Solarized*, *Ayu*, *Molokai*, plus custom `.json` themes), **Editor &amp; View** (DirectWrite-validated UI/Prose/Code fonts, font sizes, line height, tab width, wrap &amp; outline defaults), **Files &amp; Sync**, and **Auto-Updates** — all applied live without restarting.
-- **Distinct Per-Format Explorer Icons &amp; Zero-Startup-Cost Auto-Updates**
-  Embeds 8 multi-size icon groups directly inside `blikpad.exe` so Markdown, CSV, Excel, Parquet, Config, Code, and Text files each display a recognizable icon in Windows Explorer. Background update checks load `winhttp.dll` dynamically via `LoadLibraryExW` seconds after the first frame is on screen and verify `SHA-256` checksums before upgrading.
+- **Office Documents &amp; Native PDF (`.docx`, `.pptx`/`.ppt`, `.pdf`)**
+  - **Word (`.docx`)**: Native OOXML rich layout preserving fonts, sizes, colors, lists, high-fidelity horizontally/vertically merged tables (`gridSpan`/`vMerge`), explicit borders/shading, clickable form checkboxes, in-place editing with style-preserving save, outline navigation, and PDF export.
+  - **PowerPoint (`.pptx`, `.ppt`, `.ppsx`, `.potx`)**: Lazy per-slide rendering with three modes (Single Slide with thumbnail rail + speaker notes, Continuous virtualized scroll, Slide Sorter grid), full-deck text search, and `F5` / `Shift+F5` immersive presentation mode (`B` black / `W` white / `N` speaker notes).
+  - **PDF (`.pdf`)**: Continuous multi-page virtualized rendering powered by Windows native `Windows.Data.Pdf` (zero bundled PDF DLLs, zero cold-start penalty), with bookmark outline sidebar and embedded text-layer search with coordinate highlights.
+- **Markdown, 36 Code Formats &amp; Lightweight Editing (`Alt+V`, `Ctrl+S`, `Ctrl+Shift+E`)**
+  - **Live Markdown**: Headings, inline styling, clickable links, clickable task checkboxes, adaptive multi-line tables, inline PNG/SVG images, native **Mermaid** diagrams (flowcharts with serpentine auto-wrap &amp; multiline edge labels, `stateDiagram`, ER &amp; sequence diagrams), **2D LaTeX math**, collapsible Outline sidebar (`Ctrl+Shift+O`), and one-click PDF export (`Ctrl+Shift+E`). While editing in Preview mode, the active caret line reveals raw Markdown markers automatically.
+  - **In-Place Editing &amp; Atomic Save**: Create scratch buffers (`Ctrl+N`) or edit any `≤ 32 MiB` text file with full Windows IME composition, Cut/Copy/Paste, word deletion, Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), dirty indicator (`●`), and atomic temp-file-then-rename saving that preserves original **encoding** (`UTF-8`, `UTF-16 LE/BE`, `GB18030`), **BOM**, and **line endings** (`LF` / `CRLF`).
+- **Virtualized CSV, Parquet &amp; Multi-Sheet Excel (`Alt+V`)**
+  - **CSV &amp; TSV**: Zero-copy RFC 4180 field splitting over multi-gigabyte `mmap` files, inferring headers, widths, and numeric alignment from the first 64 rows in sub-millisecond time.
+  - **Apache Parquet**: Built directly on the lightweight `parquet` crate (no heavy `arrow-*` runtime). Binary-searches RowGroup offsets and projects **only horizontally visible columns** on demand (Snappy, Zstd, LZ4, Brotli, Gzip).
+  - **Excel &amp; Spreadsheets**: Lazy per-sheet loading with bottom worksheet tabs, restoring native Excel fonts, font sizes/colors, borders, merged cells, text wrapping, and row heights — plus column sorting, filtering, draggable column resize, and `Ctrl+Wheel` zoom.
+- **Image Viewer &amp; Built-In Image Editor**
+  - Fast hardware-accelerated viewing for `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`, `.ico`, and `.svg`, plus a non-destructive **Image Editor**: crop, 90° rotate/flip, brush, highlighter, line, arrow, rectangle/ellipse, mosaic, anti-aliased IME text annotations, 64-step Undo/Redo, clipboard copy, and atomic save.
+- **Zero-Extract Archive Explorer**
+  - Inspect `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar`, `.tar.gz`/`.tgz`, and `.gz` packages immediately without unpacking to disk: collapsible directory tree, in-memory preview of nested files (up to `64 MiB`, including nested Markdown, code, images, Word, PDF, and PowerPoint), plus safe single-file or full extraction.
+- **Multi-Tab Workspace, Search &amp; Windows Integration**
+  - Multi-tab workspace with persistent left activity rail and unified Folder / Outline / Archive sidebar (`Ctrl+B`), cross-process same-file focus deduplication, real-time cross-window settings sync, docked SIMD streaming search (`Ctrl+F`), **36 built-in themes** + searchable Settings Center (`Ctrl+,`, including configurable UI font size and per-group file associations), **Windows 11 top-level Explorer context menu** (`blikpad_shell_ext.dll`), **13 embedded multi-size icon groups**, and zero-startup-cost background auto-updates (`LoadLibraryExW("winhttp.dll")` + `SHA-256` verification).
 
 ---
 
@@ -94,14 +110,16 @@ Download and run **[`BlikpadSetup-x64.exe`](https://github.com/LastNever/blikpad
 What the installer sets up:
 
 - **Per-user install by default** (`%LOCALAPPDATA%\Programs\Blikpad`) — no administrator UAC prompt required, enabling seamless background auto-updates. (An *Install for all users* option is also available.)
-- **Explorer context menu** — adds **Open with Blikpad** when right-clicking files, folders, or folder backgrounds.
-- **Per-format Explorer icons &amp; "Open with" registration** — registers category ProgIds (`Blikpad.Markdown`, `Blikpad.Csv`, `Blikpad.Spreadsheet`, `Blikpad.Parquet`, `Blikpad.Config`, `Blikpad.Code`, `Blikpad.Text`) with distinct icons, and optionally associates text/data formats without hijacking Office `.xlsx`/`.xls` defaults unless chosen.
+- **Windows 11 top-level &amp; classic Explorer context menu** — adds **Open with Blikpad** right in the Windows 11 top-level menu (via sparse MSIX `blikpad_shell_ext.dll`) as well as classic menus for files, folders, and folder backgrounds.
+- **13 embedded icon groups &amp; optional file associations** — registers 12 category ProgIds (`Markdown`, `Csv`, `Spreadsheet`, `Parquet`, `Config`, `Code`, `Text`, `Word`, `Pdf`, `Image`, `Archive`, `Presentation`) with crisp multi-resolution icons. Text/data/code formats can associate out of the box, while Office, PDF, Image, and Archive defaults stay untouched unless you opt in during setup or in **Settings → Files &amp; Sync**.
 - **Command-line access** — adds `blikpad` to your `PATH`:
 
 ```powershell
 blikpad .\notes.md
+blikpad .\proposal.docx
+blikpad .\deck.pptx
 blikpad .\datasets\telemetry.parquet
-blikpad .\reports\metrics.xlsx
+blikpad .\project-folder
 ```
 
 ---
@@ -112,10 +130,10 @@ Blikpad separates **program binaries &amp; update caches** from **user configura
 
 | Path | Contents | Sync Across Devices? |
 | --- | --- | --- |
-| `%APPDATA%\Blikpad\settings.toml` | Theme, language, fonts, typography, view defaults, and update toggle | **Yes** — plain TOML; comments and formatting are preserved |
+| `%APPDATA%\Blikpad\settings.toml` | Theme, language, fonts, UI &amp; editor sizing, view defaults, and update toggle | **Yes** — plain TOML; comments and formatting are preserved |
 | `%APPDATA%\Blikpad\themes\` | Custom `.json` theme files (override built-in themes of the same name) | **Yes** — lightweight JSON files |
 | `%APPDATA%\Blikpad\state.json` | Last window monitor/bounds and cached active theme | Optional (machine-specific convenience state) |
-| `%LOCALAPPDATA%\Programs\Blikpad\` | Installed `blikpad.exe` and uninstaller | **No** — managed by installer &amp; auto-updater |
+| `%LOCALAPPDATA%\Programs\Blikpad\` | Installed `blikpad.exe`, shell extension DLL, and uninstaller | **No** — managed by installer &amp; auto-updater |
 | `%LOCALAPPDATA%\Blikpad\updates\` | Temporary staged installer during updates | **No** — local cache, cleaned automatically |
 
 Upgrading or uninstalling Blikpad **never overwrites or deletes** `%APPDATA%\Blikpad`.
@@ -130,7 +148,8 @@ language = "en"              # "en" or "zh-CN"; omit to follow system locale
 
 [font]
 ui = "Segoe UI"                      # Interface font
-prose = "Segoe UI"                   # Markdown and plain-text font
+ui_size = 16                         # Base UI font size in px (10 – 28)
+prose = "Segoe UI"                   # Markdown, Word, and plain-text font
 code = "Cascadia Mono"               # Code, JSON, log, and table font (default: Consolas)
 fallbacks = ["Microsoft YaHei UI"]   # Ordered CJK / symbol fallback fonts
 
@@ -142,10 +161,9 @@ tab_size = 4          # Tab width in spaces (1 – 16)
 line_numbers = true   # Show line numbers for code and data formats
 
 [view]
-soft_wrap_prose = true    # Default soft word wrap for Markdown and plain text
-soft_wrap_code = false    # Default soft word wrap for code, config, and logs
-outline_default = true    # Open the Outline sidebar automatically for Markdown files
-default_rendered = true   # Open Markdown in Preview and CSV/TSV in Table view by default
+default_rendered_mode = true   # Open Markdown in Preview and CSV/TSV in Table view by default
+markdown_outline = true        # Open the Outline sidebar automatically for Markdown files
+soft_wrap_code = false         # Default soft word wrap for code, config, and logs
 
 [update]
 enabled = true        # Download verified updates in the background (set false to disable)
@@ -157,14 +175,17 @@ enabled = true        # Download verified updates in the background (set false t
 
 | Action | Shortcut |
 | --- | --- |
-| New untitled document / Open file | `Ctrl+N`, `Ctrl+O` |
-| Save / Save As | `Ctrl+S`, `Ctrl+Shift+S` |
+| New untitled document / Open file / Open folder | `Ctrl+N`, `Ctrl+O`, `Ctrl+Alt+O` |
+| Close current tab | `Ctrl+W` |
+| Save / Save As / Export PDF | `Ctrl+S`, `Ctrl+Shift+S`, `Ctrl+Shift+E` |
 | Find in file / Next / Previous match | `Ctrl+F`, `F3` (`Enter`), `Shift+F3` (`Shift+Enter`) |
 | Go to line or row | `Ctrl+G` (or click `Ln / Col` in the status bar) |
-| Toggle Markdown Outline sidebar | `Ctrl+Shift+O` |
+| Toggle left sidebar / Toggle Outline | `Ctrl+B`, `Ctrl+Shift+O` |
 | Open Settings Center | `Ctrl+,` |
 | Toggle Rendered Preview / Table vs. Source | `Alt+V` |
 | Toggle soft word wrap | `Alt+Z` |
+| Zoom in / out / reset (text, table, PDF, image, PPT) | `Ctrl+Wheel`, `Ctrl+=`, `Ctrl+-`, `Ctrl+0` |
+| PowerPoint presentation (from start / current slide) | `F5`, `Shift+F5` (`B` black, `W` white, `N` notes, `Esc` exit) |
 | Undo / Redo | `Ctrl+Z`, `Ctrl+Y` (`Ctrl+Shift+Z`) |
 | Cut / Copy / Paste / Select all | `Ctrl+X`, `Ctrl+C`, `Ctrl+V`, `Ctrl+A` |
 | Move caret / navigate table cells | `←` `→` `↑` `↓`, `Home`, `End`, `PageUp`, `PageDown` |
@@ -177,29 +198,39 @@ enabled = true        # Download verified updates in the background (set false t
 
 ## Performance
 
-Measured on Windows 11 Pro (Intel Xeon W-2255, NVIDIA Quadro P400, release build with Thin LTO). Process creation to first presented frame (`-NoActivate`), median of 10 runs:
+Measured on Windows 11 Pro (Intel Xeon W-2255, NVIDIA Quadro P400, release build with Thin LTO, `-NoActivate`). Warm startup medians from OS process creation to first presented frame:
 
-| Workload | File Size | Open &amp; Sniff | First Frame Presented | Layout &amp; Paint Slice |
-| --- | ---: | ---: | ---: | ---: |
-| Empty window | — | — | **419–527 ms** | 16 ms |
-| `sample.md` (Markdown Preview + Outline) | 28 KB | 0.4 ms | **521 ms** | 49 ms |
-| `prose.md` (72 KB Long-Paragraph Markdown) | 72 KB | 0.6 ms | **512 ms** | 35 ms |
-| `gbk.csv` (GBK CSV Table) | 72 KB | 0.7 ms | **492 ms** | 15 ms |
-| `metrics.xlsx` (3-Sheet Excel Workbook) | 122 KB | 12.6 ms | **489 ms** | 17 ms |
-| `telemetry.parquet` (500K rows, Snappy Parquet) | 9.6 MB | 10.3 ms | **496 ms** | 20 ms |
-| `minified.json` (Single-line JSON) | 30 MB | 16.0 ms | **493 ms** | 22 ms |
-| `big.csv` (32.4M rows, mmap CSV Table) | **2.0 GB** | **6.0 ms** | **526 ms** | 21 ms |
+| Workload | File Size | First Frame Presented (Min) | Layout &amp; Paint Slice |
+| --- | ---: | ---: | ---: |
+| `sample.md` (Markdown Preview + Table + Outline, v0.1.6) | 28 KB | **474 ms** (416 ms) | 25 ms |
+| `big.csv` (32.4M rows, mmap CSV Table, v0.1.6) | **2.0 GB** | **494 ms** (451 ms) | 22 ms |
+| `metrics.xlsx` (3-Sheet Excel + Native Styles) | 122 KB | **520 ms** (417 ms) | 24 ms |
+| `telemetry.parquet` (500K rows, Snappy Parquet) | 9.6 MB | **496 ms** | 20 ms |
+| `minified.json` (Single-line JSON) | 30 MB | **493 ms** | 22 ms |
+| Real-world `.docx` (Merged Tables + Multi-Font Form) | 15.5 KB | **518 ms** (504 ms) | 19 ms |
+| `demo_20slides.pptx` (20-Slide PPTX + Thumbnail Rail) | 18.1 KB | **629 ms** (549 ms) | 27 ms |
+| `demo_bundle.rar` (RAR5 Archive + Collapsible Tree) | 18.2 KB | **649 ms** (559 ms) | 22 ms |
 
-- **Why file size and columnar formats barely change startup:** Files open on a parallel worker thread while Direct3D and DirectWrite initialize; Parquet only samples 64 rows from RowGroup 0 and projects visible columns on demand, while Excel lazily parses only the active sheet.
-- **Why network code never slows launch:** `winhttp.dll` is loaded dynamically via `LoadLibraryExW` seconds after the first frame is already on screen, keeping network libraries completely out of the executable's static PE import table.
+- **Why file size and rich formats barely affect launch:** Files open on a parallel worker thread while Direct3D and DirectWrite initialize. Parquet samples 64 rows and projects only visible columns; Excel lazily parses the active sheet; PPTX and PDF lazily decode only visible pages/slides.
+- **Why network code never slows launch:** `winhttp.dll` is kept completely out of the executable's static PE import table and loaded dynamically via `LoadLibraryExW` seconds after the first frame is already on screen.
 
 ---
 
-## Project Status &amp; Roadmap
+## Roadmap &amp; Format Priorities
 
-Blikpad `v0.1.6` combines sub-second multi-format viewing and lightweight editing — Markdown with native Mermaid serpentine/multi-row flowcharts, stateDiagram, ER &amp; sequence diagrams with multiline edge labels, 2D LaTeX math, clickable task checkboxes, adaptive multi-line tables, clickable links, inline PNG/SVG images &amp; PDF export; 36 syntax formats with `Ctrl+Wheel` zoom; CSV/TSV, Parquet, and multi-sheet Excel with native typography, sort, filter &amp; draggable column resize; editable Word `.docx` with high-fidelity merged tables, clickable form checkboxes &amp; style-preserving save; native PowerPoint (`.pptx`/`.ppt`) viewer with presentation mode; continuous-scroll native Windows PDF with bookmarks &amp; highlighted text search; an integrated **Image Editor** (crop, rotate/flip, brush, highlighter, line, arrow, shapes, mosaic, IME text annotations, undo/redo, clipboard copy &amp; atomic save); and in-memory Archives (`zip`/`rar`/`tar`/`tar.gz`/`gz`/`7z`) — wrapped in a multi-tab workspace with Windows 11 Explorer context menu integration, cross-process same-file focus deduplication, real-time cross-window settings sync, configurable UI font sizing, persistent left activity rail, unified folder/outline sidebar, streaming search, and a full Settings Center. Planned next milestones:
+Blikpad `v0.1.6` already covers daily documents, spreadsheets, code, images, and archives in a single sub-second native app. Next up:
 
+### Next Format Priorities
+- **P0 · Unknown-Format Fallback** — graceful hex + header/metadata viewer for unrecognized binary files so double-clicking *any* file gives useful insight instead of garbage bytes.
+- **P0 · System-Decoded Video &amp; Audio** — lightweight playback using built-in Windows Media Foundation decoders (zero bundled FFmpeg bloat, zero cold-start impact).
+
+### Core Workflow Milestones
 - **Piece-Table Editing for Multi-GB Files** — incremental edits over memory-mapped files without rewriting gigabyte buffers.
-- **Search &amp; Replace + Regular Expressions** — regex mode and batch replace on top of the streaming search engine.
-- **Optional Single-Instance Quick-Launch** — reuse a warm GPU device for sub-50 ms window opens.
+- **Search &amp; Replace + Regular Expressions (`Ctrl+H`)** — regex mode and batch replace on top of the streaming SIMD search engine.
+- **Optional Warm Single-Instance Launch** — reuse a warm GPU device for sub-50 ms window opens.
 - **WebDAV Sync** — first-class sync for notes and `settings.toml` across self-hosted NAS devices.
+
+### Explicit Non-Goals (Keeping Blikpad Fast)
+- **No IDE plugin host or language servers (LSP).**
+- **No heavy CAD / proprietary engineering formats (e.g. `DWG`).**
+- **No bundled software codecs for patent-encumbered formats (e.g. `HEVC`) or heavy `arrow-*` runtimes.**
