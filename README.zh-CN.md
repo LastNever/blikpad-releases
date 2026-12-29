@@ -64,6 +64,7 @@
 | **代码与配置** | 36 种格式（`.rs`、`.py`、`.ts`、`.js`、`.go`、`.c`/`.cpp`、`.java`、`.json`、`.jsonl`、`.toml`、`.yaml`、`.xml`、`.sql`、`.sh`、`.ps1`、`Dockerfile` 等） | 视口级语法高亮、`Ctrl+滚轮` 缩放、`32 MiB` 内完整中文 IME 原位编辑与原子保存、超大日志与 30 MB 单行 JSON 零拷贝 `mmap` 流畅浏览 |
 | **图片（看图 + 编辑）** | `.png`、`.jpg`、`.jpeg`、`.webp`、`.gif`、`.bmp`、`.ico`、`.svg` | 硬件加速秒开看图，内置非破坏性**图片编辑器**：裁剪、旋转/翻转、画笔、荧光笔、直线、箭头、矩形/椭圆、马赛克、中文 IME 文字标注、撤销重做、剪贴板复制与原子保存 |
 | **压缩包免解压** | `.zip`、`.rar`（RAR4/RAR5）、`.7z`、`.tar`、`.tar.gz`、`.tgz`、`.gz` | 无需解压落盘即可浏览可折叠目录树，内存秒开预览包内文本/图片/Office/PDF/PPTX，并支持安全单文件或全量提取 |
+| **未知二进制兜底** | `.bin`、`.dat`、`.rom`、`.hex`、`.wasm`、`.exe`、`.dll`、`.sqlite` 及任意未知二进制 | 零拷贝只读 Hex + ASCII 检视器，自动识别 20+ 种常见文件头魔数（可在插件页停用或由外部插件覆写） |
 
 ---
 
@@ -75,7 +76,7 @@
 
 **Blikpad（瞥页）** 把**冷启动首帧速度**与**严格受限于视口的每帧开销**作为底层铁律：
 
-- **无 Electron、无 WebView、无插件宿主**：直接基于 Direct3D 11 与 DirectWrite 硬件加速渲染，自绘无边框标题栏与全部 36 款明暗主题浑然一体。
+- **无 Electron、无 WebView、无重型 Node 插件宿主**：直接基于 Direct3D 11 与 DirectWrite 硬件加速渲染，采用零冷启动开销的双层原生插件化架构（`blikpad-plugin-api` + 内置独立格式/存储/导出插件 crate + 按需惰性拉起的 `blikpad-plugin-host` 外部原生子进程 RPC / Windows 共享内存通道），自绘无边框标题栏与全部 36 款明暗主题浑然一体。
 - **每帧开销恒定**：无论文档有十行还是三千万行，每一帧只解码、着色和排版屏幕可见区域内的文本行、单元格、PDF 页面或幻灯片。
 - **混合存储与流式建索引**：`32 MiB` 以内文本文件读入内存（支持直接编辑保存，且不占用 Windows 文件锁）；更大文件采用只读内存映射（`mmap`），后台线程以 **1.3–1.9 GB/s** 建立稀疏行索引，首帧出现即可流畅阅读、跳转与搜索。
 
@@ -132,6 +133,7 @@ Blikpad 采用标准安装版目录分离设计，将**纯文本用户配置**�
 | `%APPDATA%\Blikpad\themes\` | 用户自定义 `.json` 主题（同名时优先于内置主题） | **推荐同步** —— 轻量 JSON 文件 |
 | `%APPDATA%\Blikpad\state.json` | 上次窗口位置、所在显示器及主题加速缓存 | 可选（本机窗口状态，缺失时自动重建） |
 | `%LOCALAPPDATA%\Programs\Blikpad\` | 主程序 `blikpad.exe`、右键扩展 DLL 与卸载程序 | **不纳入同步** —— 由安装器与自动更新维护 |
+| `%LOCALAPPDATA%\Blikpad\plugins\` | 已安装的外部 `.bpk` 原生插件与 `plugins-index.json` 索引缓存 | **不纳入同步** —— 平台二进制文件，启动单次读索引零扫描 |
 | `%LOCALAPPDATA%\Blikpad\updates\` | 后台待生效的安装包暂存目录 | **不纳入同步** —— 本机临时缓存，升级后自动清理 |
 
 升级覆盖安装或卸载程序时，**绝不会覆盖或删除** `%APPDATA%\Blikpad` 中的用户配置与自定义主题。
@@ -165,6 +167,17 @@ soft_wrap_code = false         # 代码、配置与日志默认关闭自动换�
 
 [update]
 enabled = true        # 默认开启后台自动下载校验更新；设为 false 关闭
+
+[sync]
+# remote_uri = "file:///D:/OneDrive/BlikpadSync" # 或 "webdavs://dav.example.com/blikpad"（冲突保留双份双向配置同步）
+
+[plugins]
+auto_resolve_conflicts = true   # 启用扩展名重叠的插件（如自定义 .xlsx）时自动按扩展名接管，不误伤原插件其余格式
+auto_disable_shadowed = true    # 当非核心插件的全部扩展名都被完全覆盖时自动暂停，停用覆盖插件后自动恢复
+disabled = []                   # 可选：用户停用的插件 ID 列表（如 ["builtin.format.pdf"]）
+# marketplace_url = "https://lastnever.github.io/blikpad-registry/index.json" # 自定义静态插件市场索引地址
+# [plugins.extension_overrides] # 按扩展名显式指定接管插件（如 xlsx = "community.my-xlsx"）
+# [plugins.scheme_overrides]    # 按云盘/存储协议显式指定接管插件（如 webdav = "official.storage.webdav"）
 ```
 
 ---
@@ -216,19 +229,18 @@ enabled = true        # 默认开启后台自动下载校验更新；设为 fals
 
 ## 路线图与格式优先级
 
-Blikpad `v0.1.6` 已覆盖日常文档、电子表格、代码日志、图片编辑与压缩包的一站式秒开。后续规划如下：
+Blikpad `v0.1.7` 已覆盖日常文档、电子表格、代码日志、图片编辑与压缩包的一站式秒开。后续规划如下：
 
 ### 下一批格式优先级
-- **P0 · 未知格式兜底视图** —— 对未识别的二进制文件提供十六进制预览与文件头/元数据检测，让双击*任何*文件都不至于看到满屏乱码或报错。
 - **P0 · 系统解码音视频播放** —— 直接调用 Windows 原生 Media Foundation 硬件/系统解码器实现轻量播放，不捆绑臃肿的 FFmpeg 软解库，不拖慢冷启动。
 
 ### 核心体验里程碑
+- **双层原生插件生态、云盘与双向同步（v0.1.7 已落地）** —— 内置未知二进制零拷贝 Hex/魔数兜底插件（`builtin.format.hex`）、冲突保留双份双向配置同步插件（`builtin.sync.bidirectional`）、按需惰性拉起的外部原生子进程宿主（`blikpad-plugin-host`，长度前缀 JSON RPC v1 + > 256 KiB Windows 共享内存 SHM 零拷贝）、`blikpad-ext-sdk`、官方外部 `.bpk` 插件（`blikpad-ext-hex` 与支持 `webdav://`/`webdavs://` 读写回存的 `blikpad-ext-webdav`）、`.bpk` 打包与静态市场清单校验器、`--dev-plugin <dir>` 热调试均已全部实现；后续抽离独立公开仓 `LastNever/blikpad-sdk` 与 `LastNever/blikpad-registry` 并扩展极空间 NAS / S3 / SFTP 云盘插件。
 - **超大内存映射文件的增量编辑** —— 基于 Piece Table 在不重写数 GB 缓冲区的前提下编辑超大文件。
 - **正则表达式检索与批量替换（`Ctrl+H`）** —— 在现有 SIMD 流式搜索引擎之上扩展正则模式与查找替换。
 - **可选单实例秒级唤醒** —— 复用已初始化图形设备实现 50 ms 内新开窗口。
-- **WebDAV 跨设备同步** —— 原生对接极空间等私有云 NAS，同步笔记与 `settings.toml` 配置。
 
 ### 明确不做的边界（守住轻量与速度）
-- **不做 IDE 插件宿主与语言服务（LSP）。**
-- **不做重型专业 CAD / 工程私有格式（如 `DWG`）。**
+- **不做 WebView / Node 重型 IDE 插件宿主与语言服务（LSP）。**
+- **不把重型专业 CAD / 工程私有格式（如 `DWG`）捆绑进主程序。**
 - **不内置高体积/专利受限的软解视频编码器（如 `HEVC` 软解）与庞大的 `arrow-*` 运行时依赖族。**

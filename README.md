@@ -64,6 +64,7 @@
 | **Code &amp; Config** | 36 formats (`.rs`, `.py`, `.ts`, `.js`, `.go`, `.c`/`.cpp`, `.java`, `.json`, `.jsonl`, `.toml`, `.yaml`, `.xml`, `.sql`, `.sh`, `.ps1`, `Dockerfile`, …) | Viewport syntax highlighting, `Ctrl+Wheel` zoom, `≤ 32 MiB` full IME in-place editing &amp; atomic save, zero-copy `mmap` for multi-GB logs &amp; 30 MB single-line JSON |
 | **Images (View + Edit)** | `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`, `.ico`, `.svg` | Instant viewing plus built-in non-destructive **Image Editor**: crop, rotate/flip, brush, highlighter, line, arrow, shapes, mosaic, IME text annotations, undo/redo, clipboard copy &amp; atomic save |
 | **Archives** | `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar`, `.tar.gz`, `.tgz`, `.gz` | Open without extracting: collapsible folder tree, instant in-memory preview of nested files (text, images, Office, PDF, PPTX), and safe single-file or full extraction |
+| **Unknown Binaries** | `.bin`, `.dat`, `.rom`, `.hex`, `.wasm`, `.exe`, `.dll`, `.sqlite`, any unknown binary | Zero-copy Hex + ASCII inspector with 20+ magic header signatures (read-only fallback; toggleable or overridable via external plugins) |
 
 ---
 
@@ -75,7 +76,7 @@ Full Office suites and IDEs spend seconds loading splash screens, workspaces, la
 
 **Blikpad** treats **cold-to-first-frame latency** and **strictly viewport-bounded work** as hard architectural invariants:
 
-- **No Electron, no WebView, no plugin host.** Native Direct3D 11 + DirectWrite rendering via GPUI, with a custom theme-integrated `TitleBar` that blends seamlessly into every light and dark palette.
+- **No Electron, no WebView, no heavy Node extension host.** Native Direct3D 11 + DirectWrite rendering via GPUI, with a custom theme-integrated `TitleBar` and a zero-cold-start dual-layer native plugin architecture (`blikpad-plugin-api` + modular built-in crates + lazy on-demand `blikpad-plugin-host` external native subprocesses over stdio RPC + Windows Shared Memory).
 - **Constant work per frame.** Every frame decodes, highlights, and shapes only the visible lines, table cells, PDF pages, or slides on screen.
 - **Hybrid file backing.** Text files up to `32 MiB` load into memory for full in-place editing without holding Windows file-sharing locks; larger files use zero-copy read-only `mmap` while a background thread indexes lines at **1.3–1.9 GB/s**.
 
@@ -93,7 +94,7 @@ Full Office suites and IDEs spend seconds loading splash screens, workspaces, la
 - **Virtualized CSV, Parquet &amp; Multi-Sheet Excel (`Alt+V`)**
   - **CSV &amp; TSV**: Zero-copy RFC 4180 field splitting over multi-gigabyte `mmap` files, inferring headers, widths, and numeric alignment from the first 64 rows in sub-millisecond time.
   - **Apache Parquet**: Built directly on the lightweight `parquet` crate (no heavy `arrow-*` runtime). Binary-searches RowGroup offsets and projects **only horizontally visible columns** on demand (Snappy, Zstd, LZ4, Brotli, Gzip).
-  - **Excel &amp; Spreadsheets**: Lazy per-sheet loading with bottom worksheet tabs, restoring native Excel fonts, font sizes/colors, borders, merged cells, text wrapping, and row heights — plus column sorting, filtering, draggable column resize, and `Ctrl+Wheel` zoom.
+  - **Excel &amp; Spreadsheets**: Lazy per-sheet loading with bottom worksheet tabs, restoring native Excel fonts, font sizes/colors, borders, merged cells, text wrapping, and row heights — plus searchable column selector, **SQL `WHERE` multi-condition filtering**, clickable header `↑↓` sort arrows &amp; filter popovers, cell right-click quick filter, draggable column resize, and `Ctrl+Wheel` zoom.
 - **Image Viewer &amp; Built-In Image Editor**
   - Fast hardware-accelerated viewing for `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.bmp`, `.ico`, and `.svg`, plus a non-destructive **Image Editor**: crop, 90° rotate/flip, brush, highlighter, line, arrow, rectangle/ellipse, mosaic, anti-aliased IME text annotations, 64-step Undo/Redo, clipboard copy, and atomic save.
 - **Zero-Extract Archive Explorer**
@@ -134,6 +135,7 @@ Blikpad separates **program binaries &amp; update caches** from **user configura
 | `%APPDATA%\Blikpad\themes\` | Custom `.json` theme files (override built-in themes of the same name) | **Yes** — lightweight JSON files |
 | `%APPDATA%\Blikpad\state.json` | Last window monitor/bounds and cached active theme | Optional (machine-specific convenience state) |
 | `%LOCALAPPDATA%\Programs\Blikpad\` | Installed `blikpad.exe`, shell extension DLL, and uninstaller | **No** — managed by installer &amp; auto-updater |
+| `%LOCALAPPDATA%\Blikpad\plugins\` | Installed external `.bpk` native plugins &amp; `plugins-index.json` cache | **No** — platform-specific binaries, indexed with 0 ms cold-start scan |
 | `%LOCALAPPDATA%\Blikpad\updates\` | Temporary staged installer during updates | **No** — local cache, cleaned automatically |
 
 Upgrading or uninstalling Blikpad **never overwrites or deletes** `%APPDATA%\Blikpad`.
@@ -167,6 +169,17 @@ soft_wrap_code = false         # Default soft word wrap for code, config, and lo
 
 [update]
 enabled = true        # Download verified updates in the background (set false to disable)
+
+[sync]
+# remote_uri = "file:///D:/OneDrive/BlikpadSync" # Or "webdavs://dav.example.com/blikpad" (conflict-safe bidirectional settings/themes sync)
+
+[plugins]
+auto_resolve_conflicts = true   # Auto-hand over overlapping extensions (e.g. custom .xlsx) without disabling unrelated formats
+auto_disable_shadowed = true    # Auto-pause non-core plugins when 100% of their extensions are covered; auto-restore on disable
+disabled = []                   # Optional list of disabled plugin IDs (e.g. ["builtin.format.pdf"])
+# marketplace_url = "https://lastnever.github.io/blikpad-registry/index.json" # Custom static plugin registry JSON
+# [plugins.extension_overrides] # Explicit per-extension ownership overrides (e.g. xlsx = "community.my-xlsx")
+# [plugins.scheme_overrides]    # Explicit per-storage-scheme overrides (e.g. webdav = "official.storage.webdav")
 ```
 
 ---
@@ -218,19 +231,18 @@ Measured on Windows 11 Pro (Intel Xeon W-2255, NVIDIA Quadro P400, release build
 
 ## Roadmap &amp; Format Priorities
 
-Blikpad `v0.1.6` already covers daily documents, spreadsheets, code, images, and archives in a single sub-second native app. Next up:
+Blikpad `v0.1.7` already covers daily documents, spreadsheets, code, images, and archives in a single sub-second native app. Next up:
 
 ### Next Format Priorities
-- **P0 · Unknown-Format Fallback** — graceful hex + header/metadata viewer for unrecognized binary files so double-clicking *any* file gives useful insight instead of garbage bytes.
 - **P0 · System-Decoded Video &amp; Audio** — lightweight playback using built-in Windows Media Foundation decoders (zero bundled FFmpeg bloat, zero cold-start impact).
 
 ### Core Workflow Milestones
+- **Dual-Layer Native Plugin, Cloud &amp; Sync Foundation (Ready in v0.1.7)** — Built-in zero-copy Hex/Magic binary fallback (`builtin.format.hex`), conflict-safe bidirectional settings/themes sync (`builtin.sync.bidirectional`), lazy on-demand external native subprocess runtime (`blikpad-plugin-host`, JSON RPC v1 + Windows SHM > 256 KiB), `blikpad-ext-sdk`, official external `.bpk` plugins (`blikpad-ext-hex`, `blikpad-ext-webdav` for `webdav://` &amp; `webdavs://`), `.bpk` packer &amp; static `registry/index.json` validator, and `--dev-plugin <dir>` hot debugging are all implemented. Next up: publish standalone `LastNever/blikpad-sdk` &amp; `LastNever/blikpad-registry` repos plus ZSpace NAS / S3 / SFTP plugins.
 - **Piece-Table Editing for Multi-GB Files** — incremental edits over memory-mapped files without rewriting gigabyte buffers.
 - **Search &amp; Replace + Regular Expressions (`Ctrl+H`)** — regex mode and batch replace on top of the streaming SIMD search engine.
 - **Optional Warm Single-Instance Launch** — reuse a warm GPU device for sub-50 ms window opens.
-- **WebDAV Sync** — first-class sync for notes and `settings.toml` across self-hosted NAS devices.
 
 ### Explicit Non-Goals (Keeping Blikpad Fast)
-- **No IDE plugin host or language servers (LSP).**
-- **No heavy CAD / proprietary engineering formats (e.g. `DWG`).**
+- **No heavy WebView / Node IDE plugin host or language servers (LSP).**
+- **No heavy CAD / proprietary engineering formats (e.g. `DWG`) bundled into core.**
 - **No bundled software codecs for patent-encumbered formats (e.g. `HEVC`) or heavy `arrow-*` runtimes.**
